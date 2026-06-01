@@ -83,6 +83,34 @@ func (i *ContentInteractor) GetByID(ctx context.Context, id string) (*response.C
 	}, nil
 }
 
+func (i *ContentInteractor) Update(ctx context.Context, input *request.ContentUpdateInput) (*response.ContentItemOutput, error) {
+	content := entity.NewContent(
+		input.Title,
+		input.Genre,
+		input.Review,
+		input.Notes,
+		input.Tag,
+		input.Score,
+	)
+
+	updated, err := i.contentRepository.Update(ctx, string(input.ID), content)
+	if err != nil {
+		return nil, err
+	}
+
+	return &response.ContentItemOutput{
+		ID:        updated.ID(),
+		Title:     updated.Title(),
+		Genre:     updated.Genre(),
+		Review:    updated.Review(),
+		Notes:     updated.Notes(),
+		Tag:       updated.Tag(),
+		Score:     updated.Score(),
+		CreatedAt: updated.CreatedAt(),
+		UpdatedAt: updated.UpdatedAt(),
+	}, nil
+}
+
 func (i *ContentInteractor) Delete(ctx context.Context, id string) error {
 	return i.contentRepository.Delete(ctx, id)
 }

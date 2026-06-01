@@ -16,6 +16,7 @@ type ContentPresenter interface {
 	PresentError(ctx *gin.Context, status int, message string)
 	List(ctx *gin.Context, outputData *response.ContentListOutput)
 	GetByID(ctx *gin.Context, outputData *response.ContentItemOutput)
+	Update(ctx *gin.Context, outputData *response.ContentItemOutput)
 	Delete(ctx *gin.Context)
 }
 
@@ -59,6 +60,22 @@ func (p *ContentPresenterImpl) List(ctx *gin.Context, outputData *response.Conte
 }
 
 func (p *ContentPresenterImpl) GetByID(ctx *gin.Context, outputData *response.ContentItemOutput) {
+	responseData := &model.ContentItemData{
+		ID:        outputData.ID,
+		Title:     outputData.Title,
+		Genre:     outputData.Genre,
+		Review:    outputData.Review,
+		Notes:     outputData.Notes,
+		Tag:       outputData.Tag,
+		Score:     outputData.Score,
+		CreatedAt: outputData.CreatedAt.Format(time.RFC3339),
+		UpdatedAt: outputData.UpdatedAt.Format(time.RFC3339),
+	}
+
+	ctx.JSON(http.StatusOK, responseData)
+}
+
+func (p *ContentPresenterImpl) Update(ctx *gin.Context, outputData *response.ContentItemOutput) {
 	responseData := &model.ContentItemData{
 		ID:        outputData.ID,
 		Title:     outputData.Title,

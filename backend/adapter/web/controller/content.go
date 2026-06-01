@@ -18,7 +18,7 @@ type ContentController interface {
 	Create(c *gin.Context)
 	List(c *gin.Context)
 	GetByID(c *gin.Context)
-	// UpdateUser(c *gin.Context)
+	Update(c *gin.Context)
 	Delete(c *gin.Context)
 }
 
@@ -82,6 +82,36 @@ func (c *ContentControllerImpl) GetByID(ctx *gin.Context) {
 	}
 
 	c.presenter.GetByID(ctx, outputData)
+}
+
+func (c *ContentControllerImpl) Update(ctx *gin.Context) {
+	var requestData model.ContentUpdateRequestData
+	if err := ctx.ShouldBindJSON(&requestData); err != nil {
+		c.presenter.PresentError(ctx, http.StatusBadRequest, "Invalid request data")
+		return
+	}
+
+	usecaseInput := &request.ContentUpdateInput{
+		ID:     ctx.Param("id"),
+		Title:  requestData.Title,
+		Genre:  requestData.Genre,
+		Review: requestData.Review,
+		Notes:  requestData.Notes,
+		Tag:    requestData.Tag,
+		Score:  requestData.Score,
+	}
+
+	outputData, err := c.usecase.Update(ctx, usecaseInput)
+	if err != nil {
+		if errors.Is(err, domain.ErrNotFound) {
+			c.presenter.PresentError(ctx, http.StatusNotFound, "content not found")
+			return
+		}
+		c.presenter.PresentError(ctx, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	c.presenter.Update(ctx, outputData)
 }
 
 func (c *ContentControllerImpl) Delete(ctx *gin.Context) {

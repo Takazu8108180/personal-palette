@@ -94,6 +94,41 @@ func (r *ContentRepository) GetByID(ctx context.Context, id string) (*entity.Con
 	return content, nil
 }
 
+func (r *ContentRepository) Update(ctx context.Context, id string, content *entity.Content) (*entity.Content, error) {
+	var existing dto.ContentDTO
+	if err := r.db.Conn.WithContext(ctx).First(&existing, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, domain.ErrNotFound
+		}
+		return nil, err
+	}
+
+	existing.Title = content.Title()
+	existing.Genre = content.Genre()
+	existing.Review = content.Review()
+	existing.Notes = content.Notes()
+	existing.Tag = content.Tag()
+	existing.Score = content.Score()
+
+	if err := r.db.Conn.WithContext(ctx).Save(&existing).Error; err != nil {
+		return nil, err
+	}
+
+	updatedContent := entity.NewContentFromRecord(
+		existing.ID,
+		existing.Title,
+		existing.Genre,
+		existing.Review,
+		existing.Notes,
+		existing.Tag,
+		existing.Score,
+		existing.CreatedAt,
+		existing.UpdatedAt,
+	)
+
+	return updatedContent, nil
+}
+
 func (r *ContentRepository) Delete(ctx context.Context, id string) error {
 	result := r.db.Conn.WithContext(ctx).Where("id = ?", id).Delete(&dto.ContentDTO{})
 	if result.Error != nil {

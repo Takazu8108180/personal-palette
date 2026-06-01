@@ -13,6 +13,6 @@ func AttachRouter(router *gin.RouterGroup, controllers *Controllers) {
 	router.POST("/contents", controllers.ContentController.Create)
 	router.GET("/contents", controllers.ContentController.List)
 	router.GET("/contents/:id", controllers.ContentController.GetByID)
-	// router.PUT("/users/:id", controllers.UserController.UpdateUser)
+	router.PUT("/contents/:id", controllers.ContentController.Update)
 	router.DELETE("/contents/:id", controllers.ContentController.Delete)
 }
